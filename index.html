@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>个人网站（登录 + 日记 + 日历）</title>
+  <style>
+    :root{
+      --bg:#0f172a;--panel:#111827;--text:#e5e7eb;--muted:#9ca3af;
+      --primary:#6366f1;--ring:rgba(99,102,241,.35);--danger:#ef4444;--ok:#10b981;
+    }
+    /* 浅色主题变量覆盖 */
+    html[data-theme="light"]{
+      --bg:#f8fafc; /* slate-50 */
+      --panel:#ffffff;
+      --text:#0f172a; /* slate-900 */
+      --muted:#475569; /* slate-600 */
+      --primary:#4f46e5; /* indigo-600 */
+      --ring:rgba(79,70,229,.25);
+      --danger:#b91c1c;
+      --ok:#059669;
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:ui-sans-serif,system-ui,Segoe UI,Roboto,Helvetica,Arial}
+    .container{max-width:900px;margin:0 auto;padding:20px}
+    .card{background:#0b1220;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px}
+    html[data-theme="light"] .card{background:#ffffff;border:1px solid #e5e7eb}
+    h1,h2{margin:6px 0 12px}
+    .row{display:flex;gap:16px;flex-wrap:wrap}
+    .col{flex:1 1 300px}
+    .input,textarea,select{width:100%;padding:10px 12px;border-radius:10px;background:#0a1020;border:1px solid rgba(255,255,255,.08);color:var(--text);outline:none}
+    html[data-theme="light"] .input, html[data-theme="light"] textarea, html[data-theme="light"] select{background:#ffffff;border:1px solid #e5e7eb}
+    .input:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 6px var(--ring)}
+    .btn{border:none;background:var(--primary);color:#fff;padding:10px 14px;border-radius:10px;cursor:pointer}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .muted{color:var(--muted);font-size:13px}
+    .error{color:var(--danger);font-size:13px}
+    .ok{color:var(--ok);font-size:13px}
+    .toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap}
+    .list{display:flex;flex-direction:column;gap:10px;max-height:360px;overflow:auto;padding-right:4px}
+    .entry{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px;background:#0a1323}
+    html[data-theme="light"] .entry{background:#f8fafc;border:1px solid #e5e7eb}
+    .entry .meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+    .day, .dow{padding:10px;border-radius:10px;text-align:center}
+    .dow{color:var(--muted);font-size:12px}
+    .day{background:#0a1323;border:1px solid rgba(255,255,255,.06);cursor:pointer}
+    html[data-theme="light"] .day{background:#f1f5f9;border:1px solid #e5e7eb}
+    .day.today{outline:2px solid var(--primary)}
+    .day.has{background:linear-gradient(180deg,rgba(99,102,241,.15),rgba(99,102,241,.05))}
+    .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .hidden{display:none}
+    /* 任务列表样式 */
+    .tasks-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+    .tasks-list{display:flex;flex-direction:column;gap:8px}
+    .task-item{display:flex;align-items:flex-start;gap:10px;background:#0a1323;border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px}
+    html[data-theme="light"] .task-item{background:#f8fafc;border:1px solid #e5e7eb}
+    .task-title{flex:1;cursor:pointer;line-height:1.5}
+    .task-title.done{color:var(--muted)}
+    .task-actions{display:flex;gap:8px}
+    .checkbox{width:18px;height:18px;cursor:pointer}
+    .badge{font-size:12px;color:var(--muted)}
+    /* 留言板样式 */
+    .guest-toolbar{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap}
+    .guest-list{display:flex;flex-direction:column;gap:10px}
+    .guest-item{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px;background:#0a1323}
+    html[data-theme="light"] .guest-item{background:#f8fafc;border:1px solid #e5e7eb}
+    .guest-meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+  </style>
+  <!-- 前端口令只适合本地/学习用途，生产需后端校验与数据库持久化 -->
+  <!-- 默认密码：123456，可在脚本顶部替换其 SHA-256 值 -->
+  <!-- 生成新口令哈希：见文末注释或在控制台使用示例函数 -->
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h1>我的个人网站</h1>
+      <div>
+        <button id="themeBtn" class="btn" style="margin-right:8px;background:#475569">黑夜/白天</button>
+        <button id="profileBtn" class="btn" style="margin-right:8px;background:#374151">个人简介</button>
+        <button id="spaceBtn" class="btn" style="margin-right:8px;background:#2563eb">个人空间</button>
+        <button id="changePwdBtn" class="btn hidden" style="margin-right:8px;background:#374151">修改密码</button>
+        <button id="logoutBtn" class="btn hidden">退出空间</button>
+      </div>
+    </div>
+
+    <!-- 个人空间登录卡片（默认隐藏，点击个人空间后显示） -->
+    <section id="loginCard" class="card hidden">
+      <h2>进入个人空间</h2>
+      <p class="muted">请输入访问密码</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input id="passwordInput" class="input" type="password" placeholder="密码：默认 123456" />
+        <button id="loginBtn" class="btn">进入</button>
+      </div>
+      <div id="loginMsg" class="muted" style="margin-top:8px"></div>
+    </section>
+
+    <!-- 个人空间内容（默认隐藏） -->
+    <section id="mainCard" class="card hidden" aria-live="polite">
+      <div class="row">
+        <!-- 日记 -->
+        <div class="col">
+          <h2>日记</h2>
+          <div class="toolbar">
+            <input id="datePicker" class="input" type="date"/>
+            <div style="display:flex;gap:8px">
+              <button id="saveEntryBtn" class="btn">保存</button>
+              <button id="clearTextBtn" class="btn" style="background:#374151">清空输入</button>
+            </div>
+          </div>
+          <textarea id="diaryText" rows="6" placeholder="写点什么..."></textarea>
+          <div id="saveMsg" class="muted" style="margin-top:6px"></div>
+
+          <h3 style="margin-top:16px">历史记录</h3>
+          <div id="diaryList" class="list"></div>
+        </div>
+
+        <!-- 日历 -->
+        <div class="col">
+          <h2>日历</h2>
+          <div class="toolbar">
+            <div style="display:flex;gap:8px">
+              <button id="prevMonth" class="btn" style="background:#374151">上月</button>
+              <button id="todayBtn" class="btn" style="background:#374151">今天</button>
+              <button id="nextMonth" class="btn" style="background:#374151">下月</button>
+            </div>
+            <div id="monthLabel" class="muted"></div>
+          </div>
+          <div class="calendar" id="calendarGrid"></div>
+        </div>
+      </div>
+      <!-- 任务列表（仅在个人空间显示） -->
+      <section id="tasksCard" class="card hidden" style="margin-top:16px">
+        <h2>我的任务列表</h2>
+        <div class="tasks-toolbar">
+          <input id="newTaskInput" class="input" placeholder="输入要做的事情并按下添加" />
+          <button id="addTaskBtn" class="btn">添加</button>
+          <span id="tasksInfo" class="badge"></span>
+        </div>
+        <div id="tasksList" class="tasks-list"></div>
+      </section>
+      <!-- 修改密码 -->
+      <section id="pwdCard" class="card hidden" style="margin-top:16px">
+        <h2>修改密码</h2>
+        <div class="row">
+          <div class="col">
+            <label class="muted" for="oldPwd">旧密码</label>
+            <input id="oldPwd" type="password" class="input" placeholder="输入当前密码" />
+          </div>
+          <div class="col">
+            <label class="muted" for="newPwd">新密码</label>
+            <input id="newPwd" type="password" class="input" placeholder="至少 6 位" />
+          </div>
+          <div class="col">
+            <label class="muted" for="confirmPwd">确认新密码</label>
+            <input id="confirmPwd" type="password" class="input" placeholder="再次输入新密码" />
+          </div>
+        </div>
+        <div class="toolbar" style="margin-top:12px">
+          <button id="applyPwdBtn" class="btn">保存新密码</button>
+          <div id="pwdMsg" class="muted"></div>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <!-- 首页展示：个人简介（默认可见） -->
+  <section id="profileCard" class="card" style="margin:16px auto; max-width:900px">
+    <h2>个人简介</h2>
+    <div class="row">
+      <div class="col">
+        <div class="entry">
+          <div class="meta">基本信息</div>
+          <div style="line-height:1.7">
+            <div>姓名：<strong>孙英顺</strong></div>
+            <div>学校：<strong>中国石油大学（北京）</strong></div>
+            <div>联系方式：<strong>13120376766</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 首页展示：留言板（默认可见） -->
+  <section id="guestbookCard" class="card" style="margin:16px auto; max-width:900px">
+    <h2>留言板</h2>
+    <div class="guest-toolbar">
+      <div style="flex:1 1 200px;min-width:220px">
+        <label class="muted" for="guestName">昵称</label>
+        <input id="guestName" class="input" placeholder="你的称呼" />
+      </div>
+      <div style="flex:3 1 320px;min-width:260px">
+        <label class="muted" for="guestText">留言内容</label>
+        <textarea id="guestText" rows="3" placeholder="想对我说什么...（最多 300 字）"></textarea>
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <button id="guestSubmit" class="btn">发表</button>
+      </div>
+    </div>
+    <div id="guestMsg" class="muted" style="margin:6px 0 10px"></div>
+    <div id="guestList" class="guest-list"></div>
+  </section>
+
+  <script>
+    // ====== 配置（修改这里可更换密码）======
+    const PASSWORD_SHA256_HEX = "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92"; // "123456" 的 SHA-256（默认值）
+    const PASSWORD_KEY = "site_password_sha256";
+    // =====================================
+
+    // 工具
+    async function sha256Hex(text){
+      const enc = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest("SHA-256", enc);
+      const arr = Array.from(new Uint8Array(buf));
+      return arr.map(b=>b.toString(16).padStart(2,"0")).join("");
+    }
+    const $ = (id)=>document.getElementById(id);
+    function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+    function load(k,def){ try{ const v=JSON.parse(localStorage.getItem(k)); return v ?? def; }catch{ return def; } }
+
+    // 登录逻辑
+    const loginCard = $("loginCard");
+    const mainCard  = $("mainCard");
+    const loginBtn = $("loginBtn");
+    const passwordInput = $("passwordInput");
+    const loginMsg = $("loginMsg");
+    const logoutBtn = $("logoutBtn");
+    const themeBtn = $("themeBtn");
+    const changePwdBtn = $("changePwdBtn");
+    const profileBtn = $("profileBtn");
+    const spaceBtn = $("spaceBtn");
+    const pwdCard = $("pwdCard");
+    const profileCard = $("profileCard");
+    const guestbookCard = $("guestbookCard");
+    // 任务列表节点
+    const tasksList = $("tasksList");
+    const addTaskBtn = $("addTaskBtn");
+    const newTaskInput = $("newTaskInput");
+    const tasksInfo = $("tasksInfo");
+    // 留言板节点
+    const guestName = $("guestName");
+    const guestText = $("guestText");
+    const guestSubmit = $("guestSubmit");
+    const guestMsg = $("guestMsg");
+    const guestList = $("guestList");
+    const oldPwd = $("oldPwd");
+    const newPwd = $("newPwd");
+    const confirmPwd = $("confirmPwd");
+    const applyPwdBtn = $("applyPwdBtn");
+    const pwdMsg = $("pwdMsg");
+
+    function getPasswordHash(){
+      return load(PASSWORD_KEY, PASSWORD_SHA256_HEX);
+    }
+    function setPasswordHash(hex){
+      save(PASSWORD_KEY, hex);
+    }
+
+    function setAuth(on){
+      sessionStorage.setItem("authed", on ? "1":"");
+      // 登录卡片仅在点击空间后显示
+      loginCard.classList.add("hidden");
+      // 个人空间：显示主卡片、隐藏公共模块、显示内部模块
+      mainCard.classList.toggle("hidden", !on);
+      logoutBtn.classList.toggle("hidden", !on);
+      changePwdBtn.classList.toggle("hidden", !on);
+      tasksCard.classList.toggle("hidden", !on);
+      // 进入空间后隐藏公共模块
+      guestbookCard.classList.toggle("hidden", on);
+      profileCard.classList.toggle("hidden", on);
+      if (!on) {
+        // 退出空间：恢复公共模块、隐藏空间模块
+        guestbookCard.classList.remove("hidden");
+        profileCard.classList.add("hidden");
+        tasksCard.classList.add("hidden");
+        oldPwd.value = ""; newPwd.value = ""; confirmPwd.value = ""; pwdMsg.textContent = "";
+      }
+    }
+    async function doLogin(){
+      loginMsg.textContent = "验证中...";
+      const hex = await sha256Hex(passwordInput.value || "");
+      if(hex === getPasswordHash()){
+        setAuth(true);
+        loginMsg.textContent = "登录成功";
+      }else{
+        loginMsg.textContent = "密码错误";
+      }
+    }
+    loginBtn.addEventListener("click", doLogin);
+    passwordInput.addEventListener("keydown", e=>{ if(e.key==="Enter") doLogin(); });
+    logoutBtn.addEventListener("click", ()=>{ setAuth(false); });
+    spaceBtn.addEventListener("click", () => {
+      // 点击个人空间：仅展示登录卡片，隐藏其他非空间模块
+      loginCard.classList.remove("hidden");
+      mainCard.classList.add("hidden");
+      guestbookCard.classList.add("hidden");
+      profileCard.classList.add("hidden");
+      tasksCard.classList.add("hidden");
+      passwordInput.focus();
+    });
+    changePwdBtn.addEventListener("click", ()=>{ pwdCard.classList.toggle("hidden"); });
+    profileBtn.addEventListener("click", ()=>{ profileCard.classList.toggle("hidden"); });
+
+    // ===== 任务列表逻辑 =====
+    const TASKS_KEY = "my_tasks_v1";
+    function getTasks(){ return load(TASKS_KEY, []); }
+    function setTasks(list){ save(TASKS_KEY, list); }
+    function addTask(title){
+      const trimmed = (title||"").trim();
+      if(!trimmed) return false;
+      const tasks = getTasks();
+      const id = Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      tasks.unshift({id, title: trimmed, detail: "", done: false});
+      setTasks(tasks);
+      return true;
+    }
+    function updateTask(id, patch){
+      const tasks = getTasks();
+      const idx = tasks.findIndex(t=>t.id===id);
+      if(idx>=0){ tasks[idx] = { ...tasks[idx], ...patch }; setTasks(tasks); }
+    }
+    function removeTask(id){ setTasks(getTasks().filter(t=>t.id!==id)); }
+
+    function renderTasks(){
+      const tasks = getTasks();
+      tasksList.innerHTML = "";
+      if(!tasks.length){ tasksList.innerHTML = '<div class="muted">暂无任务，输入后点击“添加”创建</div>'; tasksInfo.textContent = ""; return; }
+      const doneCount = tasks.filter(t=>t.done).length;
+      tasksInfo.textContent = `共 ${tasks.length} 项，已完成 ${doneCount}`;
+      for(const t of tasks){
+        const row = document.createElement("div");
+        row.className = "task-item";
+        row.innerHTML = `
+          <input type="checkbox" class="checkbox" ${t.done?"checked":""} aria-label="标记完成" />
+          <div class="task-title ${t.done?"done":""}" title="点击编辑">${escapeHtml(t.title)}</div>
+          <div class="task-actions">
+            <button class="btn" data-act="edit" style="background:#374151">编辑</button>
+            <button class="btn" data-act="del" style="background:#991b1b">删除</button>
+          </div>
+        `;
+        const checkbox = row.querySelector(".checkbox");
+        const titleEl = row.querySelector(".task-title");
+        const editBtn = row.querySelector('[data-act="edit"]');
+        const delBtn = row.querySelector('[data-act="del"]');
+
+        checkbox.addEventListener("change", ()=>{ updateTask(t.id, {done: checkbox.checked}); renderTasks(); });
+        titleEl.addEventListener("click", ()=> openTaskEditor(t.id));
+        editBtn.addEventListener("click", ()=> openTaskEditor(t.id));
+        delBtn.addEventListener("click", ()=>{ removeTask(t.id); renderTasks(); });
+
+        tasksList.appendChild(row);
+      }
+    }
+
+    addTaskBtn.addEventListener("click", ()=>{
+      const ok = addTask(newTaskInput.value);
+      if(ok){ newTaskInput.value = ""; renderTasks(); }
+    });
+    newTaskInput.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter"){ const ok = addTask(newTaskInput.value); if(ok){ newTaskInput.value=""; renderTasks(); } }
+    });
+
+    // 任务详情编辑卡片（在页面底部创建一次并复用）
+    const taskEditor = document.createElement('section');
+    taskEditor.id = 'taskEditorCard';
+    taskEditor.className = 'card hidden';
+    taskEditor.style.marginTop = '16px';
+    taskEditor.innerHTML = `
+      <h2>编辑任务</h2>
+      <div class="row">
+        <div class="col">
+          <label class="muted" for="taskTitleInput">标题</label>
+          <input id="taskTitleInput" class="input" placeholder="任务标题" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <label class="muted" for="taskDetailInput">详情</label>
+          <textarea id="taskDetailInput" rows="6" placeholder="任务详情..."></textarea>
+        </div>
+      </div>
+      <div class="toolbar" style="margin-top:12px">
+        <div style="display:flex;gap:8px">
+          <button id="saveTaskBtn" class="btn">保存</button>
+          <button id="cancelTaskBtn" class="btn" style="background:#374151">取消</button>
+        </div>
+        <div id="taskEditMsg" class="muted"></div>
+      </div>
+    `;
+    document.querySelector('.container').appendChild(taskEditor);
+
+    const taskTitleInput = $("taskTitleInput");
+    const taskDetailInput = $("taskDetailInput");
+    const saveTaskBtn = $("saveTaskBtn");
+    const cancelTaskBtn = $("cancelTaskBtn");
+    const taskEditMsg = $("taskEditMsg");
+    let editingTaskId = "";
+
+    function openTaskEditor(id){
+      const tasks = getTasks();
+      const t = tasks.find(x=>x.id===id);
+      if(!t) return;
+      editingTaskId = id;
+      taskTitleInput.value = t.title;
+      taskDetailInput.value = t.detail || "";
+      taskEditMsg.textContent = "";
+      taskEditor.classList.remove('hidden');
+      taskTitleInput.focus();
+    }
+    function closeTaskEditor(){
+      editingTaskId = "";
+      taskEditor.classList.add('hidden');
+    }
+    saveTaskBtn.addEventListener('click', ()=>{
+      if(!editingTaskId) return;
+      const title = (taskTitleInput.value||"").trim();
+      if(!title){ taskEditMsg.textContent = "标题不能为空"; return; }
+      updateTask(editingTaskId, { title, detail: taskDetailInput.value || "" });
+      taskEditMsg.textContent = "已保存";
+      renderTasks();
+      setTimeout(()=>{ taskEditMsg.textContent = ""; closeTaskEditor(); }, 300);
+    });
+    cancelTaskBtn.addEventListener('click', closeTaskEditor);
+
+    // ===== 留言板逻辑 =====
+    const GUEST_KEY = "guestbook_msgs_v1";
+    function getGuestMsgs(){ return load(GUEST_KEY, []); }
+    function setGuestMsgs(list){ save(GUEST_KEY, list); }
+    function addGuestMsg(name, text){
+      const n = (name||"").trim().slice(0, 40) || "匿名";
+      const t = (text||"").trim().slice(0, 300);
+      if(!t) return false;
+      const list = getGuestMsgs();
+      const id = Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      const when = new Date();
+      list.unshift({ id, name: n, text: t, ts: when.toISOString() });
+      setGuestMsgs(list);
+      return true;
+    }
+    function removeGuestMsg(id){ setGuestMsgs(getGuestMsgs().filter(x=>x.id!==id)); }
+    function renderGuest(){
+      const data = getGuestMsgs();
+      guestList.innerHTML = "";
+      if(!data.length){ guestList.innerHTML = '<div class="muted">还没有留言，来做第一个吧～</div>'; return; }
+      for(const m of data){
+        const div = document.createElement('div');
+        div.className = 'guest-item';
+        const dateStr = new Date(m.ts).toLocaleString();
+        div.innerHTML = `
+          <div class="guest-meta">${escapeHtml(m.name)} · ${dateStr}</div>
+          <div style="white-space:pre-wrap;line-height:1.6">${escapeHtml(m.text)}</div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+            <button class="btn" data-del="${m.id}" style="background:#991b1b">删除</button>
+          </div>
+        `;
+        const delBtn = div.querySelector('[data-del]');
+        delBtn.addEventListener('click', ()=>{ removeGuestMsg(m.id); renderGuest(); });
+        guestList.appendChild(div);
+      }
+    }
+    guestSubmit.addEventListener('click', ()=>{
+      guestMsg.textContent = "";
+      const ok = addGuestMsg(guestName.value, guestText.value);
+      if(!ok){ guestMsg.textContent = "请输入留言内容"; return; }
+      guestText.value = "";
+      renderGuest();
+      guestMsg.textContent = "已发表";
+      setTimeout(()=>guestMsg.textContent="", 1200);
+    });
+
+    // 修改密码逻辑
+    applyPwdBtn.addEventListener("click", async ()=>{
+      pwdMsg.textContent = "";
+      const oldV = oldPwd.value || "";
+      const newV = newPwd.value || "";
+      const cfmV = confirmPwd.value || "";
+      if(newV.length < 6){ pwdMsg.textContent = "新密码至少 6 位"; return; }
+      if(newV !== cfmV){ pwdMsg.textContent = "两次输入的新密码不一致"; return; }
+      const oldHex = await sha256Hex(oldV);
+      if(oldHex !== getPasswordHash()){ pwdMsg.textContent = "旧密码不正确"; return; }
+      const newHex = await sha256Hex(newV);
+      setPasswordHash(newHex);
+      pwdMsg.textContent = "已更新密码";
+      oldPwd.value = ""; newPwd.value = ""; confirmPwd.value = "";
+    });
+
+    // 日记数据
+    const diaryKey = "my_diary_entries";
+    function getEntries(){ return load(diaryKey, []); }
+    function setEntries(list){ save(diaryKey, list); }
+    function addEntry(dateISO, text){
+      const list = getEntries();
+      const id = Date.now().toString(36);
+      list.unshift({id, date: dateISO, text});
+      setEntries(list);
+    }
+    function removeEntry(id){
+      setEntries(getEntries().filter(e=>e.id!==id));
+    }
+
+    // UI-日记
+    const datePicker = $("datePicker");
+    const diaryText = $("diaryText");
+    const diaryList = $("diaryList");
+    const saveEntryBtn = $("saveEntryBtn");
+    const clearTextBtn = $("clearTextBtn");
+    const saveMsg = $("saveMsg");
+
+    function isoToday(){
+      const d = new Date(); const mm = String(d.getMonth()+1).padStart(2,"0"); const dd = String(d.getDate()).padStart(2,"0");
+      return d.getFullYear()+"-"+mm+"-"+dd;
+    }
+    function renderList(filterISO){
+      diaryList.innerHTML = "";
+      const list = getEntries();
+      const data = filterISO ? list.filter(e=>e.date===filterISO) : list;
+      if(!data.length){ diaryList.innerHTML = '<div class="muted">暂无记录</div>'; return; }
+      for(const e of data){
+        const div = document.createElement("div");
+        div.className = "entry";
+        div.innerHTML = `
+          <div class="meta">${e.date}</div>
+          <div style="white-space:pre-wrap;line-height:1.5">${escapeHtml(e.text)}</div>
+          <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end">
+            <button class="btn" data-del="${e.id}" style="background:#374151">删除</button>
+          </div>
+        `;
+        diaryList.appendChild(div);
+      }
+    }
+    function escapeHtml(s){ return (s||"").replace(/[&<>'"]/g,m=>({ "&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;","\"":"&quot;" }[m])); }
+    function saveCurrent(){
+      const dateISO = datePicker.value || isoToday();
+      const text = diaryText.value.trim();
+      if(!text){ saveMsg.textContent = "请输入内容"; return; }
+      addEntry(dateISO, text);
+      diaryText.value = "";
+      saveMsg.textContent = "已保存";
+      renderList(activeFilterDate || "");
+      renderCalendar();
+      setTimeout(()=>saveMsg.textContent="", 1200);
+    }
+    diaryList.addEventListener("click", (e)=>{
+      const btn = e.target.closest("[data-del]");
+      if(!btn) return;
+      removeEntry(btn.getAttribute("data-del"));
+      renderList(activeFilterDate || "");
+      renderCalendar();
+    });
+    saveEntryBtn.addEventListener("click", saveCurrent);
+    clearTextBtn.addEventListener("click", ()=> diaryText.value = "");
+
+    // UI-日历
+    const calendarGrid = $("calendarGrid");
+    const monthLabel = $("monthLabel");
+    const prevMonth = $("prevMonth");
+    const nextMonth = $("nextMonth");
+    const todayBtn  = $("todayBtn");
+    const tasksCard = $("tasksCard");
+
+    let view = new Date(); view.setDate(1);
+    let activeFilterDate = ""; // 选中某天则过滤列表
+
+    function daysInMonth(y,m){ return new Date(y,m+1,0).getDate(); }
+    function pad2(n){ return String(n).padStart(2,"0"); }
+
+    function renderCalendar(){
+      const y = view.getFullYear(), m = view.getMonth();
+      monthLabel.textContent = y + "年 " + (m+1) + "月";
+      calendarGrid.innerHTML = "";
+      // 星期标题
+      const dows = ["一","二","三","四","五","六","日"];
+      for(const d of dows){ const c=document.createElement("div"); c.className="dow"; c.textContent="周"+d; calendarGrid.appendChild(c); }
+
+      const firstDow = (new Date(y,m,1).getDay() || 7); // 1~7 (周一到周日)
+      const total = daysInMonth(y,m);
+      const todayISO = isoToday();
+      const entries = getEntries();
+      const setWithEntries = new Set(entries.map(e=>e.date));
+
+      // 前置空格
+      for(let i=1;i<firstDow;i++){ const emp=document.createElement("div"); calendarGrid.appendChild(emp); }
+
+      for(let d=1; d<=total; d++){
+        const iso = y+"-"+pad2(m+1)+"-"+pad2(d);
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "day btn";
+        cell.textContent = String(d);
+        cell.style.background = ""; // 由类控制
+        cell.classList.remove("btn");
+        cell.classList.add("day");
+        if(iso===todayISO) cell.classList.add("today");
+        if(setWithEntries.has(iso)) cell.classList.add("has");
+        cell.addEventListener("click", ()=>{
+          activeFilterDate = (activeFilterDate===iso) ? "" : iso;
+          renderList(activeFilterDate || "");
+        });
+        calendarGrid.appendChild(cell);
+      }
+    }
+    prevMonth.addEventListener("click", ()=>{ view.setMonth(view.getMonth()-1); renderCalendar(); });
+    nextMonth.addEventListener("click", ()=>{ view.setMonth(view.getMonth()+1); renderCalendar(); });
+    todayBtn.addEventListener("click", ()=>{ view=new Date(); view.setDate(1); renderCalendar(); activeFilterDate=""; renderList(""); });
+
+    // 初始化
+    function init(){
+      // 主题初始化
+      const savedTheme = localStorage.getItem("site_theme");
+      if(savedTheme === "light" || savedTheme === "dark"){
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      themeBtn.addEventListener("click", ()=>{
+        const current = document.documentElement.getAttribute("data-theme") || "dark";
+        const next = current === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("site_theme", next);
+      });
+      // 初始为公共首页：不自动进入空间
+      datePicker.value = isoToday();
+      renderList("");
+      renderCalendar();
+      renderTasks();
+      renderGuest();
+    }
+    init();
+  </script>
+  <!-- 生成新密码哈希（浏览器控制台运行）：
+  (async t=>{const e=new TextEncoder().encode(t);const b=await crypto.subtle.digest("SHA-256",e);console.log(Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,"0")).join(""));})("你的新密码");
+  -->
+</body>
+</html>
+
+
